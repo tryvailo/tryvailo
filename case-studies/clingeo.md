@@ -28,25 +28,31 @@ The implementation separates reusable visibility logic and content components fr
 
 **Technology:** TypeScript, Next.js, React, Supabase/PostgreSQL, LLM APIs, retrieval patterns, WordPress integrations and Vercel.
 
-## Multi-agent workflows, visualised
+## Multi-agent communication, visualised
 
-These animations are derived from the implemented Agent Atlas catalog and checked against generation, quality, source-evidence and remediation code. They show the hierarchy beneath the top-level roles: specialist workstreams, check groups, individual tools and checks, convergence and feedback.
+ClinGEO connects specialist research, writing and review around shared clinic context. The communication is the focus here: **who assigns the task, what evidence comes back, which reviewer requests a revision and what reaches the human editor**. Labelled messages move across the detailed workstream maps.
 
-### Audit network
+### Audit agents: delegate, return, hand off
 
-Five workstreams expand into **15 groups and 58 mapped checks and signals**: technical (18), content (18), E-E-A-T (11), local signals (6) and competitors (5). The animation lights up a branch and exposes its full catalog while the overall network remains visible.
+The Audit Lead delegates technical, content, E-E-A-T, local and competitor work. Specialist results bring page-level findings and evidence back into the shared context. A prioritised opportunity then passes to content orchestration. The underlying map preserves **15 groups and 58 audit checks/signals**.
 
-![Animated multi-level radial map of ClinGEO's audit architecture: five workstreams, 15 groups and 58 mapped checks and signals.](../assets/clingeo-multi-agent-audit.gif)
+![Animated communication across ClinGEO audit workstreams, with moving sender, recipient and payload labels for tasks, results and the content handoff.](../assets/clingeo-multi-agent-audit.gif)
 
-### Content orchestration
+### Content agents: research, challenge, revise
 
-Five workstreams expand into **15 groups and 55 mapped elements**: research and brief (12), draft and links (11), medical quality (11), evidence and citations (12), revision and review (9).
+Research passes a brief and prepared source passages to the writer. Parallel quality checks return feedback, evidence verification hands the current article to a separate coverage review, and flagged claims can lead to recovery and revision. Changed drafts receive fresh checks before the article and evidence reach a human editor. The underlying map preserves **15 groups and 55 workflow elements**.
 
-The generation service runs outline, research, body and SEO stages; quality evaluation fans out into LLM and computed checks. Score-gated revision can trigger a rescore. Editorial changes and citation restoration can cause quality to run again. Source verification reviews claims against retrieved passages, followed by a separate article-wide coverage audit. Recovery and remediation paths return work to the draft, with saved-version context retained for review.
+![Animated ClinGEO content-agent communication showing source handoffs, quality feedback, coverage review, source recovery, revision and human editorial approval.](../assets/clingeo-multi-agent-content.gif)
 
-![Animated branching map of ClinGEO's content architecture, with 55 mapped elements, evidence return paths, revision loops and human editorial approval.](../assets/clingeo-multi-agent-content.gif)
+### Guardrails for medical content
 
-*The maps combine agentic workstreams, tools and deterministic checks; the counts describe the displayed inventory. Animated exchanges illustrate the workflow.* [Full-size audit map](../assets/clingeo-multi-agent-audit.png) · [Full-size content map](../assets/clingeo-multi-agent-content.png) · [Architecture notes and code mapping](clingeo-workflow-architecture.md).
+The workflow combines clinic-specific restrictions and structured-output contracts with claim-to-source verification, citation checks and article-wide coverage review. Version-bound evidence and rechecks help keep review attached to the current draft. Human editorial approval remains an explicit publishing requirement.
+
+### Evaluation beyond the individual article
+
+A separate evaluation harness compares prompt/model profiles on versioned briefs and source snapshots. Its structure separates tuning and holdout cases, writer and research modes, critic assessments and human acceptance labels. Reporting includes supported-claim coverage, failure types, review coverage, acceptance, latency and cost. These are evaluation capabilities; no benchmark scores or clinical performance claims are asserted here.
+
+*Illustrative exchanges derived from the implementation. Role names are presentation aliases for orchestration stages and specialist workstreams; feedback and recovery paths are conditional.* [Full-size audit view](../assets/clingeo-multi-agent-audit.png) · [Full-size content view](../assets/clingeo-multi-agent-content.png) · [Architecture, guardrails and evaluation structure](clingeo-workflow-architecture.md).
 
 ## Public preview
 

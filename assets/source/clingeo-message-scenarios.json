@@ -1,0 +1,160 @@
+{
+  "description": "Illustrative role-to-role scenarios derived from ClinGEO orchestration. Role names are presentation aliases for workflows and services; these are not live traces. Feedback and recovery branches are conditional, including operator-triggered actions.",
+  "seconds_per_message": 4,
+  "audit": [
+    {
+      "kind": "TASK",
+      "sender": "Audit Lead",
+      "recipient": "Technical agent",
+      "payload": "Check crawl access & indexing",
+      "detail": "Inspect robots directives, canonical URLs, metadata and page access.",
+      "family": 0
+    },
+    {
+      "kind": "TASK",
+      "sender": "Audit Lead",
+      "recipient": "Content agent",
+      "payload": "Map service-page coverage",
+      "detail": "Find missing explanations, orphan pages and content opportunities.",
+      "family": 1
+    },
+    {
+      "kind": "TASK",
+      "sender": "Audit Lead",
+      "recipient": "E-E-A-T agent",
+      "payload": "Assess expertise & trust",
+      "detail": "Review authorship, physician expertise, licences and scientific sources.",
+      "family": 2
+    },
+    {
+      "kind": "TASK",
+      "sender": "Audit Lead",
+      "recipient": "Local agent",
+      "payload": "Reconcile clinic signals",
+      "detail": "Compare clinic profiles, reviews, local links and on-site signals.",
+      "family": 3
+    },
+    {
+      "kind": "TASK",
+      "sender": "Audit Lead",
+      "recipient": "Competitor agent",
+      "payload": "Compare AI-response presence",
+      "detail": "Analyse recommended providers, service overlap and relative visibility.",
+      "family": 4
+    },
+    {
+      "kind": "RESULT",
+      "sender": "Content agent",
+      "recipient": "Audit Lead",
+      "payload": "Coverage gap + page context",
+      "detail": "Return an actionable content opportunity with the affected page and context.",
+      "family": 1
+    },
+    {
+      "kind": "RESULT",
+      "sender": "Technical agent",
+      "recipient": "Audit Lead",
+      "payload": "URL-level findings + evidence",
+      "detail": "Return indexing and metadata observations tied to their page URLs.",
+      "family": 0
+    },
+    {
+      "kind": "HANDOFF",
+      "sender": "Audit Lead",
+      "recipient": "Content coordinator",
+      "payload": "Prioritised finding for a brief",
+      "detail": "Pass the selected opportunity, clinic context and source audit to Content Hub.",
+      "family": 1
+    }
+  ],
+  "content": [
+    {
+      "kind": "TASK",
+      "sender": "Orchestrator",
+      "recipient": "Research agent",
+      "payload": "Collect sources & clinic context",
+      "detail": "Prepare relevant source passages, clinic facts and the brief constraints.",
+      "family": 0
+    },
+    {
+      "kind": "RESULT",
+      "sender": "Research agent",
+      "recipient": "Writer agent",
+      "payload": "Brief + verified passages",
+      "detail": "Carry the article scope, outline goals and prepared evidence into writing.",
+      "family": 1
+    },
+    {
+      "kind": "TASK",
+      "sender": "Writer agent",
+      "recipient": "Quality reviewer",
+      "payload": "Draft: run parallel checks",
+      "detail": "Evaluate E-E-A-T, factual consistency, readability, SEO and optional schema.",
+      "family": 2
+    },
+    {
+      "kind": "FEEDBACK",
+      "sender": "Quality reviewer",
+      "recipient": "Writer agent",
+      "payload": "Revise flagged quality issues",
+      "detail": "When the score-gated pass applies, return failed checks and revision instructions.",
+      "family": 2
+    },
+    {
+      "kind": "HANDOFF",
+      "sender": "Writer agent",
+      "recipient": "Evidence reviewer",
+      "payload": "Revised text + citations",
+      "detail": "Verify the current article fields against retrieved source passages.",
+      "family": 3
+    },
+    {
+      "kind": "TASK",
+      "sender": "Evidence reviewer",
+      "recipient": "Coverage reviewer",
+      "payload": "Review every article segment",
+      "detail": "Look for unsupported or omitted assertions beyond the first claim report.",
+      "family": 3
+    },
+    {
+      "kind": "FEEDBACK",
+      "sender": "Coverage reviewer",
+      "recipient": "Revision agent",
+      "payload": "Review uncovered assertions",
+      "detail": "If coverage flags issues, retain the affected segments and evidence notes for follow-up.",
+      "family": 4
+    },
+    {
+      "kind": "TASK",
+      "sender": "Revision agent",
+      "recipient": "Source recovery",
+      "payload": "Recover evidence for flags",
+      "detail": "Operator-triggered recovery revisits sources and the flagged claims.",
+      "family": 4
+    },
+    {
+      "kind": "RESULT",
+      "sender": "Source recovery",
+      "recipient": "Writer agent",
+      "payload": "Sources + revision notes",
+      "detail": "Apply reviewed recovery material and revise the affected draft with version context.",
+      "family": 1
+    },
+    {
+      "kind": "TASK",
+      "sender": "Writer agent",
+      "recipient": "Quality reviewer",
+      "payload": "Changed draft: rerun checks",
+      "detail": "Re-evaluate the changed text and refresh the evidence attached to the current version.",
+      "family": 2
+    },
+    {
+      "kind": "HUMAN",
+      "sender": "Orchestrator",
+      "recipient": "Human editor",
+      "payload": "Current draft + evidence",
+      "detail": "Hand over the article, sources, quality checks and open notes for editorial approval.",
+      "family": 4
+    }
+  ]
+}

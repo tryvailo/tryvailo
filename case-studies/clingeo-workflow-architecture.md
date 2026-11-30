@@ -38,6 +38,47 @@ workstream map: it does not imply that every mapped item is a separately deploye
 agent, that all workstreams execute concurrently, or that automated checks
 establish clinical correctness.
 
+## Agent communication scenarios
+
+The animations now foreground labelled task, result, feedback and handoff messages.
+Each travelling card names the sender, recipient and payload; the side panel
+retains the current exchange and recent handoffs. The catalog topology remains
+visible as context.
+
+Role names such as Audit Lead, Writer agent and Coverage reviewer are presentation
+aliases for orchestration stages, specialist workstreams and services. Message
+text and timing are curated illustrative scenarios, rather than captured runtime
+messages or proof of separately deployed agents. Feedback branches apply when
+checks flag issues; source recovery includes an operator-triggered path. The
+scenario data is committed in
+[`clingeo-message-scenarios.json`](../assets/source/clingeo-message-scenarios.json).
+
+## Guardrails and evaluation structure
+
+Runtime safeguards include clinic-specific restrictions, structured-output
+contracts, scoped generation profiles, provider budget reservations, claim-to-source
+and citation checks, current-version evidence and human editorial approval.
+A quality score is one input to the workflow; it does not replace human review.
+
+Evaluation is a separate experiment layer:
+
+```text
+Versioned synthetic briefs (tuning / holdout) + source snapshots
+    -> prompt/model profiles (baseline / stricter policy / candidates)
+    -> writer or research runs
+    -> common critic + evidence assessments
+    -> human labels (pending / accepted / rejected)
+    -> acceptance, review coverage, failures, cost and latency reports
+```
+
+Inspected implementation: `evaluation/manifest.ts`, `profiles.ts`, `types.ts`,
+`runner.ts`, `report.ts` and `human-review.ts`. Manifests record configuration,
+corpus, source, profile, prompt and schema hashes. Reporting distinguishes real
+API observations from simulated mechanics. Supported-claim coverage is a defined
+metric; the report explicitly leaves omitted-claim recall and the secondary
+coverage pass rate unmeasured. The illustrations communicate the evaluation
+structure and do not present invented scores or a clinical validation claim.
+
 ## Full catalogs
 
 ### Audit network

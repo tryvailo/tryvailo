@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the two illustrative ClinGEO multi-agent diagrams used in the portfolio.
+"""Render the two labelled ClinGEO multi-agent communication animations.
 
 Requires Python 3, Pillow and NumPy. Run from any directory. The default font is
 macOS Avenir Next; pass --font PATH to another TTC/TTF (with --regular-index and
@@ -144,6 +144,7 @@ def packet(im, pts, p, color):
 # animation visualises this catalog, rather than inventing a small agent cast.
 import json
 DATA = json.loads((ROOT/'source'/'clingeo-workflow-map.json').read_text())
+MESSAGES = json.loads((ROOT/'source'/'clingeo-message-scenarios.json').read_text())
 COLORS = [BLUE,VIOLET,CYAN,GOLD,ROSE]
 AUDIT_CENTER = (595,645)
 
@@ -169,10 +170,10 @@ def canvas(kind):
         for y in range(252,1050,24):
             circle(d,x,y,.65,fill='#29364c')
     text(d,(48,32),'CLINGEO',16,CYAN,True)
-    text(d,(170,34),'MULTI-AGENT WORKFLOWS / IMPLEMENTATION MAP',12,MUTED)
+    text(d,(170,34),'MULTI-AGENT COMMUNICATION / ILLUSTRATIVE RUN',12,MUTED)
     text(d,(1552,34),'01 / AUDIT NETWORK' if kind=='audit' else '02 / CONTENT ORCHESTRATION',12,MUTED,anchor='ra')
-    text(d,(46,73),'Inside the audit network.' if kind=='audit' else 'From findings to an evidence-backed article.',46,WHITE,True)
-    text(d,(48,141),'A hierarchy of specialist workstreams, check groups, tools and returning evidence.' if kind=='audit' else 'Research, generation, parallel checks, source verification and version-aware revision.',19,MUTED)
+    text(d,(46,73),'Watch the audit agents exchange work.' if kind=='audit' else 'A conversation that builds medical content.',44,WHITE,True)
+    text(d,(48,141),'Tasks travel out. Evidence returns. A prioritised finding becomes the next brief.' if kind=='audit' else 'Research informs the writer. Reviewers challenge the draft. Feedback returns with context.',19,MUTED)
     line(d,[(48,187),(1552,187)],'#2a3b54')
     for i,label in enumerate(DATA[kind]['inputs']):
         x=48+i*277
@@ -193,47 +194,6 @@ def bottom(im,kind,index,progress):
         text(d,(x,1132),f'0{i+1}  {label}',12,COLORS[i] if i==index else DIM,i==index)
     text(d,(48,1171),'CODE-DERIVED WORKFLOW MAP  /  Animated exchanges are illustrative.',12,DIM)
     text(d,(1552,1171),'Workstreams and checks are distinct from autonomous agents.',12,DIM,anchor='ra')
-
-
-def insight(im,kind,index,progress):
-    d=ImageDraw.Draw(im)
-    family=DATA[kind]['catalogs'][index]
-    color=COLORS[index]
-    total=sum(len(g[1]) for g in family['groups'])
-    rect(d,(1184,209,1552,1080),'#0e1b2e','#2b3d58',15)
-    text(d,(1208,232),'ACTIVE WORKSTREAM',12,color,True)
-    title=family['name']
-    text(d,(1208,262),title,25,WHITE,True)
-    text(d,(1208,307),f'{total:02d} checks & signals / 3 groups',14,MUTED)
-    line(d,[(1208,347),(1528,347)],'#30415b')
-    y=371
-    for j,(group,checks) in enumerate(family['groups']):
-        text(d,(1208,y),f'0{j+1}',12,color,True)
-        text(d,(1241,y-2),group,16,WHITE,True)
-        y+=34
-        for k,check in enumerate(checks):
-            circle(d,1213,y+10,2.4,fill=color)
-            text(d,(1227,y),check,14,MUTED)
-            y+=22
-        y+=20
-    rect(d,(1208,940,1528,1056),'#142339',mix('#182b42',color,.4),9)
-    descriptions={
-        'audit':[
-            ('Inspect','Crawl directives, access,','metadata and technical signals.'),
-            ('Map','Service coverage, site structure','and content-level gaps.'),
-            ('Assess','Expertise, authorship and','medical credibility signals.'),
-            ('Reconcile','Clinic profiles, reviews and','on-site local information.'),
-            ('Compare','AI-response presence and','service-level competitors.')],
-        'content':[
-            ('Prepare','Clinic context, research inputs','and a constrained brief.'),
-            ('Generate','Outline, body, links and','presentation metadata.'),
-            ('Evaluate','Parallel LLM and computed checks;','score-gated revision and reruns.'),
-            ('Verify','Claims against source passages,','then whole-article coverage.'),
-            ('Revisit','Recover sources, revise claims','and retain version context.')],
-    }
-    title,*desc=descriptions[kind][index]
-    text(d,(1226,955),title,18,color,True)
-    for n,v in enumerate(desc):text(d,(1226,988+n*23),v,14,MUTED)
 
 
 def audit_graph():
@@ -278,7 +238,7 @@ def audit_labels(im):
     circle(d,cx,cy,92,fill='#0d1c31',outline='#5c83b3',width=1.5)
     circle(d,cx,cy,83,outline='#2f4b6e')
     icon(d,cx,cy-36,'hub',BLUE,1.1)
-    text(d,(cx,cy+1),'CLINIC CONTEXT',15,WHITE,True,'mm')
+    text(d,(cx,cy+1),'AUDIT LEAD',15,WHITE,True,'mm')
     text(d,(cx,cy+28),'Coordinate & reconcile',11,MUTED,anchor='mm')
     text(d,(cx,cy+49),'Findings to priorities',11,CYAN,anchor='mm')
 
@@ -312,7 +272,7 @@ def audit_base():
         x=48+n*184
         circle(d,x+7,1051,r,fill='#17283f',outline=COLORS[n],width=1.5)
         text(d,(x+25,1040),label,13,MUTED)
-    badge(d,(804,1026,1136,1075),'5 WORKSTREAMS  /  15 GROUPS  /  58 CHECKS',CYAN,11)
+    badge(d,(804,1026,1136,1075),'CONTENT COORDINATOR / FINDING TO BRIEF',CYAN,11)
     return im
 
 
@@ -343,7 +303,7 @@ def content_labels(im):
         c=COLORS[i]
         y=hub[1]
         rect(d,(48,y-34,238,y+43),'#102035',mix('#22324b',c,.4),10)
-        names=[['Research','& brief'],['Draft','& links'],['Medical','quality'],['Evidence','& citations'],['Revision','& review']][i]
+        names=[['Research','agent'],['Writer','agent'],['Quality','reviewer'],['Evidence','reviewer'],['Revision','agent']][i]
         text(d,(65,y-22),f'0{i+1}',12,c,True)
         for j,name in enumerate(names):text(d,(105,y-23+j*25),name,20,WHITE,True)
         circle(d,*hub,8,fill='#13253b',outline=c,width=1.6)
@@ -361,7 +321,9 @@ def content_labels(im):
                 circle(d,*lp,2.5,fill=c)
     rect(d,(849,1030,1137,1080),'#122a2c','#5d997b',9)
     icon(d,872,1054,'human',GREEN,.6)
-    text(d,(898,1055),'Human editorial approval',16,GREEN,True,'lm')
+    text(d,(898,1055),'Human editor / approval',16,GREEN,True,'lm')
+    badge(d,(48,258,238,289),'ORCHESTRATOR',BLUE,12)
+    badge(d,(950,822,1137,848),'COVERAGE REVIEWER',GOLD,11)
 
 
 def content_base():
@@ -393,11 +355,9 @@ def content_base():
     return im
 
 
-def dense_frame(base,kind,t):
+def topology_frame(base,kind,index,u):
     im=base.copy()
-    t=t%20
-    index=min(4,int(t/4))
-    u=(t%4)/4
+    t=index*4+u*4
     d=ImageDraw.Draw(im)
     c=COLORS[index]
     if kind=='audit':
@@ -435,17 +395,114 @@ def dense_frame(base,kind,t):
             packet(im,feedback,(u*1.5)%1,c)
         if index==4:packet(im,bezier(gather,(1080,1054),-35),u,GREEN)
         content_labels(im)
-    insight(im,kind,index,u)
-    bottom(im,kind,index,u)
+    return im
+
+
+MESSAGE_COLORS={'TASK':BLUE,'RESULT':CYAN,'FEEDBACK':GOLD,'HANDOFF':VIOLET,'HUMAN':GREEN}
+
+
+def wrapped(d,p,value,width,size=16,color=MUTED,bold=False,leading=None):
+    """Word wrapping by actual font width, shared by captions and event panels."""
+    leading=leading or size*1.4
+    lines=[]
+    current=''
+    for word in value.split():
+        candidate=(current+' '+word).strip()
+        if current and d.textlength(candidate,font=font(size,bold))/SCALE>width:
+            lines.append(current);current=word
+        else:current=candidate
+    if current:lines.append(current)
+    for i,value in enumerate(lines):text(d,(p[0],p[1]+i*leading),value,size,color,bold)
+    return p[1]+len(lines)*leading
+
+
+def role_point(role,kind,output=False):
+    if kind=='audit':
+        if role=='Audit Lead':return AUDIT_CENTER
+        if role=='Content coordinator':return (970,1050)
+        return AG[{'Technical agent':0,'Content agent':1,'E-E-A-T agent':2,'Local agent':3,'Competitor agent':4}[role]][0]
+    if role=='Orchestrator':return (143,273)
+    if role=='Human editor':return (1080,1054)
+    if role=='Coverage reviewer':return (1044,835)
+    if role=='Source recovery':return CG[4][2][0][0]
+    i={'Research agent':0,'Writer agent':1,'Quality reviewer':2,'Evidence reviewer':3,'Revision agent':4}[role]
+    return CG[i][1 if output else 0]
+
+
+def exchange_panel(im,kind,n,u):
+    d=ImageDraw.Draw(im)
+    events=MESSAGES[kind];event=events[n];c=MESSAGE_COLORS[event['kind']]
+    rect(d,(1184,209,1552,1080),'#0e1b2e','#2b3d58',15)
+    text(d,(1208,232),'AGENT EXCHANGE',12,c,True)
+    text(d,(1528,232),f'{n+1:02d} / {len(events):02d}',12,MUTED,anchor='ra')
+    badge(d,(1208,268,1328,300),event['kind'],c,12)
+    text(d,(1208,325),'FROM',11,DIM,True)
+    text(d,(1208,346),event['sender'],23,WHITE,True)
+    text(d,(1208,391),'TO',11,DIM,True)
+    text(d,(1208,412),event['recipient'],23,WHITE,True)
+    line(d,[(1208,459),(1528,459)],'#30415b')
+    y=wrapped(d,(1208,481),event['payload'],320,21,c,True,29)
+    y=wrapped(d,(1208,y+17),event['detail'],320,15,MUTED,False,22)
+    assert y<652,(kind,n,'event text overflows',y)
+    line(d,[(1208,661),(1528,661)],'#314560',2)
+    line(d,[(1208,661),(1208+320*u,661)],c,3)
+    text(d,(1208,684),'RECENT HANDOFFS',11,DIM,True)
+    previous=events[max(0,n-2):n]
+    for j,e in enumerate(previous):
+        yy=709+j*46
+        text(d,(1208,yy),f"{e['sender']} > {e['recipient']}",12,MUTED)
+        text(d,(1208,yy+20),e['payload'],12,MESSAGE_COLORS[e['kind']])
+    rect(d,(1208,820,1528,925),'#14263a','#385a72',9)
+    text(d,(1225,836),'GUARDRAILS / MEDICAL CONTENT',11,CYAN,True)
+    wrapped(d,(1225,863),'Structured outputs, clinic rules, source and citation checks, human approval.',285,14,MUTED,leading=21)
+    rect(d,(1208,942,1528,1056),'#1b233a','#544d75',9)
+    text(d,(1225,957),'EVALS / OFFLINE EXPERIMENTS',11,VIOLET,True)
+    wrapped(d,(1225,983),'Versioned briefs + sources > profile comparison > critic + human labels. Acceptance, cost and latency.',285,13,MUTED,leading=19)
+
+
+def communication_frame(base,kind,t):
+    events=MESSAGES[kind]
+    duration=len(events)*MESSAGES['seconds_per_message']
+    t=t%duration
+    n=int(t/MESSAGES['seconds_per_message'])
+    u=(t%MESSAGES['seconds_per_message'])/MESSAGES['seconds_per_message']
+    e=events[n];c=MESSAGE_COLORS[e['kind']]
+    im=topology_frame(base,kind,e['family'],u)
+    d=ImageDraw.Draw(im)
+    source=role_point(e['sender'],kind,True)
+    target=role_point(e['recipient'],kind)
+    path=bezier(source,target,65 if e['kind']=='FEEDBACK' else -40)
+    route(d,path,mix('#233653',c,.85),3,e['kind']=='FEEDBACK')
+    travel=max(0,min(1,(u-.12)/.65))
+    travel=travel*travel*(3-2*travel)
+    packet(im,path,travel,c)
+    for p in [source,target]:
+        circle(d,*p,18+3*math.sin(u*math.tau),outline=mix('#192c44',c,.7),width=1.5)
+    px,py=path[round(travel*100)]
+    # The payload follows the packet, with a leader where clamping keeps it away
+    # from the sidebar, input rail and footer. It remains readable at both ends.
+    cx=max(308,min(888,px))
+    cy=max(334,min(974,py-84))
+    line(d,[(px,py),(cx,cy+70)],mix('#193047',c,.8),1.3)
+    rect(d,(cx-260,cy-70,cx+260,cy+70),'#0c1a2e',c,11,1.7)
+    text(d,(cx-240,cy-52),e['kind']+' / MESSAGE',14,c,True)
+    text(d,(cx-240,cy-22),f"{e['sender']} > {e['recipient']}",18,WHITE,True)
+    wrapped(d,(cx-240,cy+14),e['payload'],480,22,WHITE,True,29)
+    exchange_panel(im,kind,n,u)
+    bottom(im,kind,e['family'],u)
+    # Replace the original source-map footnote with the role-playback context.
+    rect(d,(35,1165,1560,1192),'#080f1d',radius=0)
+    text(d,(48,1171),'ILLUSTRATIVE RUN / Role names represent orchestration stages and specialist workstreams.',12,DIM)
+    text(d,(1552,1171),'Medical content / evidence / evaluation / human oversight',12,DIM,anchor='ra')
     return im.resize((W,H),Image.Resampling.LANCZOS)
 
 
 def render(kind,preview=False):
     base=audit_base() if kind=='audit' else content_base()
     stem='clingeo-multi-agent-'+kind
-    dense_frame(base,kind,2 if kind=='audit' else 14).save(ROOT/(stem+'.png'),optimize=True)
+    communication_frame(base,kind,25 if kind=='audit' else 13).save(ROOT/(stem+'.png'),optimize=True)
     if preview:return
-    samples=[dense_frame(base,kind,t).resize((800,600)) for t in [2,6,10,14]]
+    samples=[communication_frame(base,kind,t).resize((800,600)) for t in [1,9,21,29]]
     sheet=Image.new('RGB',(1600,1200))
     for i,s in enumerate(samples):sheet.paste(s,((i%2)*800,(i//2)*600))
     colours=sheet.quantize(colors=128,method=Image.Quantize.MEDIANCUT).getpalette()[:384]
@@ -453,10 +510,11 @@ def render(kind,preview=False):
         for strength in np.linspace(.12,1,16):colours.extend(mix('#101d30',accent,strength))
     palette=Image.new('P',(1,1));palette.putpalette(colours)
     frames=[]
-    for i in range(250):
-        fr=dense_frame(base,kind,i*.08).quantize(palette=palette,dither=Image.Dither.NONE)
+    frame_count=len(MESSAGES[kind])*MESSAGES['seconds_per_message']*10
+    for i in range(frame_count):
+        fr=communication_frame(base,kind,i*.1).quantize(palette=palette,dither=Image.Dither.NONE)
         frames.append(fr)
-    frames[0].save(ROOT/(stem+'.gif'),save_all=True,append_images=frames[1:],duration=80,loop=0,optimize=True,disposal=1)
+    frames[0].save(ROOT/(stem+'.gif'),save_all=True,append_images=frames[1:],duration=100,loop=0,optimize=True,disposal=1)
     print(stem,(ROOT/(stem+'.gif')).stat().st_size,'bytes',flush=True)
 
 
