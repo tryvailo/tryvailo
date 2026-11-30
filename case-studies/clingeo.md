@@ -28,6 +28,24 @@ The implementation separates reusable visibility logic and content components fr
 
 **Technology:** TypeScript, Next.js, React, Supabase/PostgreSQL, LLM APIs, retrieval patterns, WordPress integrations and Vercel.
 
+## Multi-agent workflows, visualised
+
+These two animations illustrate the communication behind ClinGEO's multi-agent workflows: task delegation, evidence handoffs, parallel checks and revision loops. They connect the visibility problem to a content decision and keep human editorial review visible at the end of the process.
+
+### Audit intelligence
+
+Shared clinic context connects the Audit Lead with five specialist roles: technical, content, medical trust, local signals and AI visibility. Tasks travel out; structured findings and supporting context travel back. Prioritised findings inform the next content brief.
+
+![Animated radial visualisation of ClinGEO's multi-agent audit, showing delegation to five specialist roles, returning evidence and a prioritised handoff.](../assets/clingeo-multi-agent-audit.gif)
+
+### Content operations
+
+The Editorial Lead coordinates site and evidence research before passing a brief to the Medical Writer. Clinical Quality and Source Critic roles check the draft in parallel and return notes for revision. A human clinic reviewer receives the revised draft, citations and review context.
+
+![Animated visualisation of ClinGEO's multi-agent content workflow, showing parallel research, a brief-to-draft handoff, quality and source feedback loops, and human editorial review.](../assets/clingeo-multi-agent-content.gif)
+
+*Illustrative multi-agent workflow visualisations. Agent roles and message paths are simplified for presentation.* Static alternatives: [audit intelligence](../assets/clingeo-multi-agent-audit.png) · [content operations](../assets/clingeo-multi-agent-content.png).
+
 ## Public preview
 
 ![ClinGEO Content Hub public page](../assets/clingeo-content-hub.jpg)

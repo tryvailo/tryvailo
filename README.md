@@ -32,6 +32,24 @@ A healthcare SEO and AI visibility platform that helps clinic marketing teams un
 
 **Product focus:** connecting visibility analysis, actionable priorities and content operations in one clinic-marketing product, balancing customer value, quality, human oversight and operating cost.
 
+#### Multi-agent workflows, visualised
+
+Two illustrations of how ClinGEO's multi-agent workflows connect specialist work through shared context, structured handoffs and feedback.
+
+**01 · Audit intelligence — one context, five specialists**
+
+The Audit Lead delegates focused checks. Specialists return evidence from technical, content, medical trust, local and AI visibility work, informing prioritised content opportunities.
+
+![Animated radial visualisation of a ClinGEO multi-agent audit: shared clinic context reaches five specialists, whose evidence returns to the Audit Lead before a prioritised handoff.](assets/clingeo-multi-agent-audit.gif)
+
+**02 · Content operations — research, create, challenge, revise**
+
+An audit finding becomes a researched brief and draft. Quality and source checks return feedback to the writer; the revised article and its evidence move to a human reviewer.
+
+![Animated visualisation of ClinGEO multi-agent content operations: parallel research feeds a writer, quality and source agents return revision notes, and the review package reaches a human clinic reviewer.](assets/clingeo-multi-agent-content.gif)
+
+*Illustrative multi-agent workflow visualisations. Agent roles and message paths are simplified for presentation.* [Static audit view](assets/clingeo-multi-agent-audit.png) · [Static content view](assets/clingeo-multi-agent-content.png) · [ClinGEO case study](case-studies/clingeo.md)
+
 ### RightCareHome — AI intelligence for care and funding decisions
 
 [Website](https://www.rightcarehome.co.uk/)
