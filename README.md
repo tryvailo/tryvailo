@@ -34,21 +34,21 @@ A healthcare SEO and AI visibility platform that helps clinic marketing teams un
 
 #### Multi-agent workflows, visualised
 
-Two illustrations of how ClinGEO's multi-agent workflows connect specialist work through shared context, structured handoffs and feedback.
+Two code-derived visualisations of ClinGEO's multi-agent workflows, preserving the hierarchy of specialist workstreams, tools, checks, evidence and feedback.
 
-**01 · Audit intelligence — one context, five specialists**
+**01 · Audit network — 15 check groups, 58 mapped checks and signals**
 
-The Audit Lead delegates focused checks. Specialists return evidence from technical, content, medical trust, local and AI visibility work, informing prioritised content opportunities.
+Technical, content, E-E-A-T, local and competitor workstreams branch into detailed checks and reconcile results around shared clinic context. The rotating detail panel exposes each branch's underlying catalog.
 
-![Animated radial visualisation of a ClinGEO multi-agent audit: shared clinic context reaches five specialists, whose evidence returns to the Audit Lead before a prioritised handoff.](assets/clingeo-multi-agent-audit.gif)
+![Animated multi-level radial map of ClinGEO's audit architecture: five workstreams branch into 15 groups and 58 mapped checks and signals, with returning evidence and an active branch detail panel.](assets/clingeo-multi-agent-audit.gif)
 
-**02 · Content operations — research, create, challenge, revise**
+**02 · Content orchestration — 15 groups, 55 mapped workflow elements**
 
-An audit finding becomes a researched brief and draft. Quality and source checks return feedback to the writer; the revised article and its evidence move to a human reviewer.
+Research and brief preparation connect to drafting, links, medical quality, evidence and citations, then revision and review. The implementation includes parallel LLM and computed quality checks, score-gated revision, source recovery, claim-to-source verification and a separate whole-article coverage pass. Changes can trigger fresh checks before human editorial approval.
 
-![Animated visualisation of ClinGEO multi-agent content operations: parallel research feeds a writer, quality and source agents return revision notes, and the review package reaches a human clinic reviewer.](assets/clingeo-multi-agent-content.gif)
+![Animated branching map of ClinGEO's content architecture: 55 mapped elements across research, drafting, quality, evidence and revision, with feedback paths and human editorial approval.](assets/clingeo-multi-agent-content.gif)
 
-*Illustrative multi-agent workflow visualisations. Agent roles and message paths are simplified for presentation.* [Static audit view](assets/clingeo-multi-agent-audit.png) · [Static content view](assets/clingeo-multi-agent-content.png) · [ClinGEO case study](case-studies/clingeo.md)
+*The maps combine agentic workstreams, tools and deterministic checks; the counts describe the displayed inventory. Animated exchanges illustrate the workflow.* [Full-size audit map](assets/clingeo-multi-agent-audit.png) · [Full-size content map](assets/clingeo-multi-agent-content.png) · [Architecture notes](case-studies/clingeo-workflow-architecture.md)
 
 ### RightCareHome — AI intelligence for care and funding decisions
 

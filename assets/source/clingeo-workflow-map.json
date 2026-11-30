@@ -1,0 +1,348 @@
+{
+  "description": "Code-derived presentation map of ClinGEO workstreams, check groups, tools and signals. These are not counts of autonomous agents or a live execution trace.",
+  "source_snapshot": "ffbd5d4bf83ca2cc061696123cf83a29af52ee47",
+  "catalog_source": "apps/web/app/home/_components/agent-atlas/atlas-scenario.ts",
+  "audit": {
+    "inputs": [
+      "HTML & URLs",
+      "Sitemap & robots.txt",
+      "Clinic profile",
+      "Saved AI responses"
+    ],
+    "catalogs": [
+      {
+        "name": "Technical",
+        "color": "var(--atlas-blue)",
+        "groups": [
+          [
+            "Crawl & indexing",
+            [
+              "robots.txt",
+              "Sitemap coverage",
+              "llms.txt",
+              "Meta noindex",
+              "AI crawler rules",
+              "X-Robots-Tag"
+            ]
+          ],
+          [
+            "Speed & access",
+            [
+              "Desktop PageSpeed",
+              "Mobile PageSpeed",
+              "HTTPS",
+              "Mobile friendliness",
+              "External link status",
+              "Broken links"
+            ]
+          ],
+          [
+            "Markup & metadata",
+            [
+              "Clinic & physician schema",
+              "FAQ & review schema",
+              "Language attribute",
+              "Title quality",
+              "Description quality",
+              "Canonical validity"
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "Content",
+        "color": "var(--atlas-violet)",
+        "groups": [
+          [
+            "Service coverage",
+            [
+              "Specialty pages",
+              "Service pages",
+              "Service detail",
+              "Pricing information",
+              "Doctor profiles",
+              "Procedure schema"
+            ]
+          ],
+          [
+            "Site architecture",
+            [
+              "Click depth",
+              "Internal links",
+              "Orphan pages",
+              "Blog footprint",
+              "Duplicate pages",
+              "Before / after gallery"
+            ]
+          ],
+          [
+            "Text & resources",
+            [
+              "Text uniqueness",
+              "Filler content",
+              "Authoritative links",
+              "FAQ coverage",
+              "Contact information",
+              "Clickable phone"
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "E-E-A-T",
+        "color": "var(--atlas-teal)",
+        "groups": [
+          [
+            "Experience & expertise",
+            [
+              "Article authors",
+              "Physician expertise",
+              "Clinic experience",
+              "Case studies"
+            ]
+          ],
+          [
+            "Trust signals",
+            [
+              "Reputation",
+              "Licenses",
+              "Transparency",
+              "Scientific sources"
+            ]
+          ],
+          [
+            "Additional signals",
+            [
+              "Privacy policy",
+              "Community involvement",
+              "Geodata & NAP"
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "Local signals",
+        "color": "var(--atlas-amber)",
+        "groups": [
+          [
+            "Clinic profile",
+            [
+              "Google Business Profile",
+              "Reviews",
+              "Review responses"
+            ]
+          ],
+          [
+            "Off-site presence",
+            [
+              "Local backlinks",
+              "Social profiles"
+            ]
+          ],
+          [
+            "On-site signals",
+            [
+              "Local business schema"
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "Competitors",
+        "color": "var(--atlas-rose)",
+        "groups": [
+          [
+            "AI responses",
+            [
+              "Recommended clinics",
+              "Positions in responses"
+            ]
+          ],
+          [
+            "Service-level analysis",
+            [
+              "Service overlap",
+              "Competitor mentions"
+            ]
+          ],
+          [
+            "Benchmark",
+            [
+              "Relative AI visibility"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "content": {
+    "inputs": [
+      "Audit findings",
+      "Clinic context",
+      "Site inventory",
+      "Research sources"
+    ],
+    "catalogs": [
+      {
+        "name": "Research & brief",
+        "color": "var(--atlas-blue)",
+        "groups": [
+          [
+            "Clinic context",
+            [
+              "Specialty",
+              "Service inventory",
+              "Clinic facts",
+              "Audience questions"
+            ]
+          ],
+          [
+            "Research inputs",
+            [
+              "Audit-derived topics",
+              "Research source candidates",
+              "PubMed lookup",
+              "Source excerpts"
+            ]
+          ],
+          [
+            "Brief package",
+            [
+              "Search intent",
+              "Article scope",
+              "Outline goals",
+              "Editorial constraints"
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "Draft & links",
+        "color": "var(--atlas-violet)",
+        "groups": [
+          [
+            "Draft assembly",
+            [
+              "Outline",
+              "Body draft",
+              "Personalization",
+              "Clinic terminology"
+            ]
+          ],
+          [
+            "Internal links",
+            [
+              "Relevant service pages",
+              "Anchor placement",
+              "Related articles"
+            ]
+          ],
+          [
+            "Presentation",
+            [
+              "SEO title",
+              "Meta description",
+              "Target keyword",
+              "Structured data"
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "Medical quality",
+        "color": "var(--atlas-teal)",
+        "groups": [
+          [
+            "E-E-A-T review",
+            [
+              "Experience",
+              "Expertise",
+              "Authoritativeness",
+              "Trustworthiness"
+            ]
+          ],
+          [
+            "Clinical content",
+            [
+              "Factual accuracy",
+              "Clinic-specific quality rules",
+              "Medical wording",
+              "Editorial shield"
+            ]
+          ],
+          [
+            "Editorial checks",
+            [
+              "Readability",
+              "Keyword alignment",
+              "Schema review"
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "Evidence & citations",
+        "color": "var(--atlas-amber)",
+        "groups": [
+          [
+            "Claim extraction",
+            [
+              "Clinical claims",
+              "Clinic claims",
+              "Coverage of article sections"
+            ]
+          ],
+          [
+            "Source validation",
+            [
+              "Source retrieval",
+              "Canonical URLs",
+              "Relevant excerpts",
+              "Source accessibility"
+            ]
+          ],
+          [
+            "Claim-to-source review",
+            [
+              "Match claim to excerpt",
+              "Unsupported claims",
+              "Verified source entries",
+              "Citation placement",
+              "Evidence freshness"
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "Revision & review",
+        "color": "var(--atlas-rose)",
+        "groups": [
+          [
+            "Remediation",
+            [
+              "Source recovery",
+              "Revise flagged claims",
+              "Manual claim review"
+            ]
+          ],
+          [
+            "Version checks",
+            [
+              "Saved content hash",
+              "Rerun quality checks",
+              "Current evidence"
+            ]
+          ],
+          [
+            "Editorial handoff",
+            [
+              "Version-specific review",
+              "Article & evidence",
+              "Open review notes"
+            ]
+          ]
+        ]
+      }
+    ]
+  }
+}

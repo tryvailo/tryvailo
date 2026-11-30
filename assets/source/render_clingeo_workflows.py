@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-W, H, SCALE = 1400, 900, 1.5
+W, H, SCALE = 1600, 1200, 1.25
 CYAN = '#7de9e2'
 BLUE = '#8bb9ff'
 VIOLET = '#bca5ff'
@@ -28,6 +28,8 @@ args = None
 
 
 def rgb(value):
+    if not isinstance(value, str):
+        return tuple(value)
     return tuple(bytes.fromhex(value.lstrip('#')))
 
 
@@ -114,27 +116,6 @@ def icon(d, x, y, kind, color, k=1):
             l([(-11,offset),(11,offset)])
 
 
-def background(title, subtitle, number, topic):
-    yy,xx=np.mgrid[0:round(H*SCALE),0:round(W*SCALE)]
-    xx,yy=xx/SCALE,yy/SCALE
-    g1=np.exp(-((xx-690)**2/440**2+(yy-450)**2/310**2))
-    g2=np.exp(-((xx-1050)**2/330**2+(yy-180)**2/230**2))
-    arr=np.stack([8+7*g1+6*g2,14+18*g1+2*g2,27+26*g1+14*g2],axis=-1)
-    im=Image.fromarray(np.uint8(arr),'RGB')
-    d=ImageDraw.Draw(im)
-    rect(d,(1,1,W-2,H-2),None,'#26334b',18)
-    for x in range(35,W-20,25):
-        for y in range(210,700,25):
-            circle(d,x,y,.65,fill='#24324a')
-    text(d,(48,32),'CLINGEO',15,CYAN,True)
-    text(d,(161,32),'/  MULTI-AGENT WORKFLOWS',13,MUTED)
-    text(d,(W-48,32),f'{number}  /  {topic}',13,MUTED,anchor='ra')
-    text(d,(46,75),title,49,WHITE,True)
-    text(d,(48,146),subtitle,20,MUTED)
-    line(d,[(48,197),(1352,197)],'#2a3a53')
-    return im
-
-
 def glow(im, spots):
     layer=Image.new('RGB',im.size)
     d=ImageDraw.Draw(layer)
@@ -143,44 +124,6 @@ def glow(im, spots):
     layer=layer.filter(ImageFilter.GaussianBlur(16*SCALE))
     from PIL import ImageChops
     return ImageChops.add(im,layer)
-
-
-def node(im, x,y,label,sub,color,kind='search',radius=32,lead=False):
-    d=ImageDraw.Draw(im)
-    circle(d,x,y,radius+7,outline=mix('#142238',color,.18))
-    circle(d,x,y,radius,fill='#101f32',outline=mix('#213047',color,.65),width=1.3)
-    if lead:
-        circle(d,x,y,radius-7,outline=mix('#142238',color,.25))
-    icon(d,x,y,kind,color,1.1 if lead else 1)
-    labely=y+radius+22
-    # Opaque label backing preserves the text where an orbit passes behind it.
-    tw=d.textlength(label,font=font(20,True))/SCALE
-    rect(d,(x-tw/2-9,labely-9,x+tw/2+9,labely+18),'#0d192b',radius=6)
-    text(d,(x,labely),label,20,WHITE,True,'mm')
-    text(d,(x,labely+28),sub,15,MUTED,anchor='mm')
-
-
-def artifact(im,x,y,label,sub,color,kind='layers'):
-    d=ImageDraw.Draw(im)
-    rect(d,(x-66,y-39,x+66,y+39),'#101d30',mix('#1d2b43',color,.45),12)
-    icon(d,x,y-11,kind,color,.7)
-    text(d,(x,y+17),label,15,color,True,'mm')
-    text(d,(x,y+61),sub,15,MUTED,anchor='mm')
-
-
-def footer(im, phases, active, progress, title, detail, color):
-    d=ImageDraw.Draw(im)
-    rect(d,(48,728,1352,808),'#101e31','#2b3b55',12)
-    circle(d,72,756,4,fill=color)
-    text(d,(88,742),title,20,WHITE,True)
-    text(d,(88,775),detail,16,MUTED)
-    unit=1304/len(phases)
-    for i, label in enumerate(phases):
-        x=48+i*unit
-        line(d,[(x,835),(x+unit-12,835)],'#2b3b55',2)
-        if i==active:
-            line(d,[(x,835),(x+(unit-12)*progress,835)],color,2.5)
-        text(d,(x,850),f'0{i+1}  {label}',13,color if i==active else DIM,i==active)
 
 
 def packet(im, pts, p, color):
@@ -197,181 +140,324 @@ def packet(im, pts, p, color):
     circle(d,x,y,1.8,fill=WHITE)
 
 
-AUDIT_NODES=[
-    (700,260,'Technical','Crawl & index',BLUE,'code'),
-    (928,422,'Content','Coverage & quality',VIOLET,'write'),
-    (842,605,'Medical trust','Expertise & evidence',CYAN,'check'),
-    (558,605,'Local signals','Profiles & presence',GOLD,'pin'),
-    (472,422,'AI visibility','Competitor signals',ROSE,'search'),
-]
-AUDIT_PHASES=['SHARED CONTEXT','PARALLEL DELEGATION','EVIDENCE RETURNS','PRIORITISED HANDOFF']
-AUDIT_STATUS=[
-    ('One context connects the network','Clinic profile, site signals and saved AI responses inform the audit.',BLUE),
-    ('Specialists receive focused tasks','Technical, content, medical trust, local and competitor checks run in parallel.',VIOLET),
-    ('Evidence travels back to the lead','Each specialist returns structured findings with supporting context.',CYAN),
-    ('Findings become the next action','Priorities carry the selected content opportunity into the Content Hub.',GOLD),
-]
+# The hierarchy is taken from ClinGEO's implemented Agent Atlas catalog. The
+# animation visualises this catalog, rather than inventing a small agent cast.
+import json
+DATA = json.loads((ROOT/'source'/'clingeo-workflow-map.json').read_text())
+COLORS = [BLUE,VIOLET,CYAN,GOLD,ROSE]
+AUDIT_CENTER = (595,645)
+
+
+def polar(center,r,a):
+    return (center[0]+r*math.cos(a),center[1]+r*math.sin(a))
+
+
+def badge(d,box,label,color=CYAN,size=12):
+    rect(d,box,'#122238',mix('#17263d',color,.42),7)
+    text(d,((box[0]+box[2])/2,(box[1]+box[3])/2),label,size,color,True,'mm')
+
+
+def canvas(kind):
+    yy,xx=np.mgrid[0:round(H*SCALE),0:round(W*SCALE)]
+    xx,yy=xx/SCALE,yy/SCALE
+    a=np.exp(-((xx-610)**2/520**2+(yy-625)**2/410**2))
+    b=np.exp(-((xx-1280)**2/440**2+(yy-200)**2/230**2))
+    im=Image.fromarray(np.uint8(np.stack([7+8*a+4*b,13+16*a+3*b,25+29*a+13*b],axis=-1)))
+    d=ImageDraw.Draw(im)
+    rect(d,(1,1,W-2,H-2),None,'#2a3a53',20)
+    for x in range(40,1160,24):
+        for y in range(252,1050,24):
+            circle(d,x,y,.65,fill='#29364c')
+    text(d,(48,32),'CLINGEO',16,CYAN,True)
+    text(d,(170,34),'MULTI-AGENT WORKFLOWS / IMPLEMENTATION MAP',12,MUTED)
+    text(d,(1552,34),'01 / AUDIT NETWORK' if kind=='audit' else '02 / CONTENT ORCHESTRATION',12,MUTED,anchor='ra')
+    text(d,(46,73),'Inside the audit network.' if kind=='audit' else 'From findings to an evidence-backed article.',46,WHITE,True)
+    text(d,(48,141),'A hierarchy of specialist workstreams, check groups, tools and returning evidence.' if kind=='audit' else 'Research, generation, parallel checks, source verification and version-aware revision.',19,MUTED)
+    line(d,[(48,187),(1552,187)],'#2a3b54')
+    for i,label in enumerate(DATA[kind]['inputs']):
+        x=48+i*277
+        badge(d,(x,209,x+260,247),label,BLUE if kind=='audit' else VIOLET,14)
+    return im
+
+
+def bottom(im,kind,index,progress):
+    d=ImageDraw.Draw(im)
+    phases=DATA[kind]['catalogs']
+    titles=(['TECHNICAL','CONTENT','E-E-A-T','LOCAL SIGNALS','COMPETITORS'] if kind=='audit' else
+            ['RESEARCH & BRIEF','DRAFT & LINKS','MEDICAL QUALITY','EVIDENCE & CITATIONS','REVISION & REVIEW'])
+    unit=1504/5
+    for i,label in enumerate(titles):
+        x=48+i*unit
+        line(d,[(x,1116),(x+unit-12,1116)],'#2b3e59',2)
+        if i==index: line(d,[(x,1116),(x+(unit-12)*progress,1116)],COLORS[i],3)
+        text(d,(x,1132),f'0{i+1}  {label}',12,COLORS[i] if i==index else DIM,i==index)
+    text(d,(48,1171),'CODE-DERIVED WORKFLOW MAP  /  Animated exchanges are illustrative.',12,DIM)
+    text(d,(1552,1171),'Workstreams and checks are distinct from autonomous agents.',12,DIM,anchor='ra')
+
+
+def insight(im,kind,index,progress):
+    d=ImageDraw.Draw(im)
+    family=DATA[kind]['catalogs'][index]
+    color=COLORS[index]
+    total=sum(len(g[1]) for g in family['groups'])
+    rect(d,(1184,209,1552,1080),'#0e1b2e','#2b3d58',15)
+    text(d,(1208,232),'ACTIVE WORKSTREAM',12,color,True)
+    title=family['name']
+    text(d,(1208,262),title,25,WHITE,True)
+    text(d,(1208,307),f'{total:02d} checks & signals / 3 groups',14,MUTED)
+    line(d,[(1208,347),(1528,347)],'#30415b')
+    y=371
+    for j,(group,checks) in enumerate(family['groups']):
+        text(d,(1208,y),f'0{j+1}',12,color,True)
+        text(d,(1241,y-2),group,16,WHITE,True)
+        y+=34
+        for k,check in enumerate(checks):
+            circle(d,1213,y+10,2.4,fill=color)
+            text(d,(1227,y),check,14,MUTED)
+            y+=22
+        y+=20
+    rect(d,(1208,940,1528,1056),'#142339',mix('#182b42',color,.4),9)
+    descriptions={
+        'audit':[
+            ('Inspect','Crawl directives, access,','metadata and technical signals.'),
+            ('Map','Service coverage, site structure','and content-level gaps.'),
+            ('Assess','Expertise, authorship and','medical credibility signals.'),
+            ('Reconcile','Clinic profiles, reviews and','on-site local information.'),
+            ('Compare','AI-response presence and','service-level competitors.')],
+        'content':[
+            ('Prepare','Clinic context, research inputs','and a constrained brief.'),
+            ('Generate','Outline, body, links and','presentation metadata.'),
+            ('Evaluate','Parallel LLM and computed checks;','score-gated revision and reruns.'),
+            ('Verify','Claims against source passages,','then whole-article coverage.'),
+            ('Revisit','Recover sources, revise claims','and retain version context.')],
+    }
+    title,*desc=descriptions[kind][index]
+    text(d,(1226,955),title,18,color,True)
+    for n,v in enumerate(desc):text(d,(1226,988+n*23),v,14,MUTED)
+
+
+def audit_graph():
+    center=AUDIT_CENTER
+    graph=[]
+    for i,family in enumerate(DATA['audit']['catalogs']):
+        angle=-math.pi/2+i*math.tau/5
+        hub=polar(center,145,angle)
+        groups=[]
+        for j,(heading,checks) in enumerate(family['groups']):
+            ga=angle+(j-1)*.32
+            gp=polar(center,260,ga)
+            leaves=[]
+            for k,check in enumerate(checks):
+                la=ga+(k-(len(checks)-1)/2)*.043
+                p=polar(center,315+(k%2)*24,la)
+                leaves.append((p,check,bezier(gp,p,10),bezier(p,hub,-18)))
+            groups.append((gp,heading,leaves,bezier(hub,gp,12)))
+        graph.append((hub,angle,groups,bezier(center,hub,8)))
+    return graph
+
+
+AG=audit_graph()
+
+
+def audit_labels(im):
+    d=ImageDraw.Draw(im)
+    for i,(hub,a,groups,_) in enumerate(AG):
+        c=COLORS[i]
+        circle(d,*hub,13,fill='#112339',outline=c,width=1.8)
+        circle(d,*hub,5,fill=c)
+        p=polar(AUDIT_CENTER,185,a)
+        name=DATA['audit']['catalogs'][i]['name']
+        w=d.textlength(name,font=font(18,True))/SCALE
+        rect(d,(p[0]-w/2-7,p[1]-13,p[0]+w/2+7,p[1]+14),'#101e32',radius=5)
+        text(d,p,name,18,WHITE,True,'mm')
+        for gp,heading,leaves,_ in groups:
+            circle(d,*gp,6,fill='#10233a',outline=c,width=1.3)
+            for lp,label,_,_ in leaves:
+                circle(d,*lp,3,fill=mix('#182d46',c,.8))
+    cx,cy=AUDIT_CENTER
+    circle(d,cx,cy,92,fill='#0d1c31',outline='#5c83b3',width=1.5)
+    circle(d,cx,cy,83,outline='#2f4b6e')
+    icon(d,cx,cy-36,'hub',BLUE,1.1)
+    text(d,(cx,cy+1),'CLINIC CONTEXT',15,WHITE,True,'mm')
+    text(d,(cx,cy+28),'Coordinate & reconcile',11,MUTED,anchor='mm')
+    text(d,(cx,cy+49),'Findings to priorities',11,CYAN,anchor='mm')
 
 
 def audit_base():
-    im=background('Intelligence, in concert.',
-        'One clinic context. Five specialists. An evidence-led handoff.', '01','AUDIT INTELLIGENCE')
+    im=canvas('audit')
     d=ImageDraw.Draw(im)
-    for r in [128,205,246]:
-        circle(d,700,460,r,outline='#253750' if r==205 else '#1d2d45')
-    for a in range(0,360,6):
-        r=246
-        p=[(700+math.cos(math.radians(a))*v,460+math.sin(math.radians(a))*v) for v in [r,r+3]]
-        line(d,p,'#30415a')
-    for x,y,_,_,c,_ in AUDIT_NODES:
-        route(d,bezier((700,460),(x,y)),mix('#17273d',c,.32))
-    route(d,bezier((217,460),(640,460),-55),'#3a5373',dashed=True)
-    route(d,bezier((760,460),(1183,460),-55),'#476264',dashed=True)
-    im=glow(im,[(700,460,62,BLUE,.30)]+[(x,y,22,c,.18) for x,y,_,_,c,_ in AUDIT_NODES])
-    node(im,700,460,'Audit Lead','Shared clinic context',BLUE,'hub',56,True)
-    for x,y,label,sub,c,kind in AUDIT_NODES:
-        node(im,x,y,label,sub,c,kind)
-    artifact(im,150,460,'SITE SIGNALS','Clinic · pages · AI',BLUE)
-    artifact(im,1250,460,'PRIORITIES','Finding to brief',GOLD)
+    for r in [115,215,285,365]:circle(d,*AUDIT_CENTER,r,outline='#263953')
+    for a in range(0,360,4):
+        line(d,[polar(AUDIT_CENTER,365,math.radians(a)),polar(AUDIT_CENTER,369,math.radians(a))],'#314562')
+    for i,(hub,a,groups,entry) in enumerate(AG):
+        c=COLORS[i]
+        route(d,entry,mix('#152a42',c,.35),1.6)
+        for gp,heading,leaves,branch in groups:
+            route(d,branch,mix('#14283f',c,.32),1.4)
+            for lp,label,out,back in leaves:
+                route(d,out,mix('#172b43',c,.35),1.1)
+                route(d,back,mix('#15253c',c,.18),.8)
+        # Each domain's grouped checks can be found in the rotating detail panel.
+        p=polar(AUDIT_CENTER,380,a)
+        name=DATA['audit']['catalogs'][i]['name']
+        count=sum(len(g[1]) for g in DATA['audit']['catalogs'][i]['groups'])
+        text(d,(p[0],p[1]-9),name.upper(),13,c,True,'mm')
+        text(d,(p[0],p[1]+14),f'{count} CHECKS',11,MUTED,anchor='mm')
+    im=glow(im,[(AUDIT_CENTER[0],AUDIT_CENTER[1],72,BLUE,.20)]+
+        [(hub[0],hub[1],25,COLORS[i],.18) for i,(hub,*_) in enumerate(AG)])
+    audit_labels(im)
     d=ImageDraw.Draw(im)
-    text(d,(150,392),'CONTEXT IN',12,BLUE,True,'mm')
-    text(d,(1250,392),'ACTION OUT',12,GOLD,True,'mm')
+    text(d,(48,1013),'HIERARCHY',11,DIM,True)
+    for n,(r,label) in enumerate([(10,'Workstream'),(5,'Check group'),(3,'Check / signal')]):
+        x=48+n*184
+        circle(d,x+7,1051,r,fill='#17283f',outline=COLORS[n],width=1.5)
+        text(d,(x+25,1040),label,13,MUTED)
+    badge(d,(804,1026,1136,1075),'5 WORKSTREAMS  /  15 GROUPS  /  58 CHECKS',CYAN,11)
     return im
 
 
-CONTENT_NODES=[
-    (330,480,'Editorial Lead','Context & brief',BLUE,'hub',42,True),
-    (530,313,'Site Research','Clinic context',BLUE,'search',30,False),
-    (530,616,'Evidence Research','Source passages',CYAN,'search',30,False),
-    (744,480,'Medical Writer','Draft & revisions',VIOLET,'write',44,True),
-    (962,313,'Clinical Quality','Accuracy & attribution',CYAN,'check',30,False),
-    (962,616,'Source Critic','Claims & citations',GOLD,'search',30,False),
-    (1255,480,'Clinic Reviewer','Human review',GREEN,'human',38,True),
-]
-CONTENT_PHASES=['RESEARCH TOGETHER','BRIEF TO DRAFT','CHECK & REVISE','HUMAN REVIEW']
-CONTENT_STATUS=[
-    ('Research branches, context stays connected','Site and evidence agents return the material needed for a focused brief.',BLUE),
-    ('A brief becomes a grounded draft','The writer receives the scope, clinic context and source requirements.',VIOLET),
-    ('Feedback makes the return journey','Quality checks and source criticism return notes; the writer revises the draft.',GOLD),
-    ('The handoff ends with a person','The clinic reviewer receives the revised article, citations and review notes.',GREEN),
-]
+def content_graph():
+    graph=[]
+    for i,family in enumerate(DATA['content']['catalogs']):
+        y=320+i*142
+        hub=(254,y+20)
+        gather=(1122,y+20)
+        groups=[]
+        for j,(heading,checks) in enumerate(family['groups']):
+            gp=(365+j*235,y-29)
+            leaves=[]
+            for k,label in enumerate(checks):
+                lp=(gp[0]+12,y+1+k*18)
+                leaves.append((lp,label,bezier(gp,lp,-12),bezier(lp,gather,20)))
+            groups.append((gp,heading,leaves,bezier(hub,gp,-32)))
+        graph.append((hub,gather,groups))
+    return graph
 
 
-def content_paths():
-    return [
-        (bezier((140,480),(330,480)),GOLD),
-        (bezier((330,480),(530,313),-30),BLUE),
-        (bezier((330,480),(530,616),30),CYAN),
-        (bezier((530,313),(330,480),-25),BLUE),
-        (bezier((530,616),(330,480),25),CYAN),
-        (bezier((330,480),(744,480)),VIOLET),
-        (bezier((744,480),(962,313),-27),CYAN),
-        (bezier((744,480),(962,616),27),GOLD),
-        (bezier((962,313),(744,480),-30),CYAN),
-        (bezier((962,616),(744,480),30),GOLD),
-        (bezier((744,480),(1255,480),-12),GREEN),
-    ]
+CG=content_graph()
+
+
+def content_labels(im):
+    d=ImageDraw.Draw(im)
+    for i,(hub,gather,groups) in enumerate(CG):
+        c=COLORS[i]
+        y=hub[1]
+        rect(d,(48,y-34,238,y+43),'#102035',mix('#22324b',c,.4),10)
+        names=[['Research','& brief'],['Draft','& links'],['Medical','quality'],['Evidence','& citations'],['Revision','& review']][i]
+        text(d,(65,y-22),f'0{i+1}',12,c,True)
+        for j,name in enumerate(names):text(d,(105,y-23+j*25),name,20,WHITE,True)
+        circle(d,*hub,8,fill='#13253b',outline=c,width=1.6)
+        circle(d,*gather,6,fill=c)
+        for gp,heading,leaves,_ in groups:
+            # Text is redrawn over moving wires for every frame.
+            width=d.textlength(heading,font=font(13,True))/SCALE
+            rect(d,(gp[0]+7,gp[1]-12,gp[0]+width+14,gp[1]+13),'#102036',radius=4)
+            text(d,(gp[0]+10,gp[1]+1),heading,13,WHITE,True,'lm')
+            circle(d,*gp,4,fill=c)
+            for lp,label,_,_ in leaves:
+                width=d.textlength(label,font=font(12))/SCALE
+                rect(d,(lp[0]+7,lp[1]-8,lp[0]+width+13,lp[1]+9),'#101e31',radius=3)
+                text(d,(lp[0]+10,lp[1]),label,12,MUTED,anchor='lm')
+                circle(d,*lp,2.5,fill=c)
+    rect(d,(849,1030,1137,1080),'#122a2c','#5d997b',9)
+    icon(d,872,1054,'human',GREEN,.6)
+    text(d,(898,1055),'Human editorial approval',16,GREEN,True,'lm')
 
 
 def content_base():
-    im=background('Evidence moves. Quality compounds.',
-        'Research, writing and critique exchange work. A person makes the final editorial decision.',
-        '02','CONTENT OPERATIONS')
+    im=canvas('content')
     d=ImageDraw.Draw(im)
-    # Flow lanes and a loop explicitly distinguish parallel work from feedback.
-    for x,label in [(74,'FINDING'),(275,'ORCHESTRATE'),(642,'CREATE'),(883,'REVIEW'),(1170,'HUMAN')]:
-        text(d,(x,220),label,12,DIM,True)
-    for pts,c in content_paths():
-        route(d,pts,mix('#142137',c,.25))
-    im=glow(im,[(x,y,r*.7,c,.22) for x,y,_,_,c,_,r,_ in CONTENT_NODES])
-    content_foreground(im)
+    for i,(hub,gather,groups) in enumerate(CG):
+        c=COLORS[i]
+        if i:
+            line(d,[(48,hub[1]-62),(1138,hub[1]-62)],'#22354e')
+            route(d,bezier(CG[i-1][1],hub,-28),mix('#162940',c,.28),1.5)
+        for gp,heading,leaves,branch in groups:
+            route(d,branch,mix('#162940',c,.4),1.4)
+            for lp,label,out,back in leaves:
+                route(d,out,mix('#14273e',c,.5),1.1)
+                route(d,back,mix('#16263f',c,.18),.8)
+    # Feedback loops are drawn as a distinct network, beyond the forward spine.
+    for i,c in [(2,CYAN),(3,GOLD),(4,ROSE)]:
+        route(d,bezier(CG[i][1],CG[1][0],55+i*12),mix('#172b43',c,.28),1.4,True)
+    route(d,bezier(CG[-1][1],(1080,1054),-35),'#466d5b',1.5)
+    content_labels(im)
     d=ImageDraw.Draw(im)
-    text(d,(1084,650),'REVISION LOOP',12,GOLD,True,'mm')
-    line(d,[(1050,620),(1076,635)],mix('#142137',GOLD,.5))
+    text(d,(48,985),'EXECUTION SPINE / REVISION & RECOVERY RETURN WORK TO THE DRAFT',11,GOLD,True)
+    for i,(top,lower) in enumerate([('Outline +','research'),('Body +','SEO'),('Quality','fan-out'),('Shield +','rerun'),('Source +','coverage')]):
+        x=48+i*154
+        rect(d,(x,1011,x+142,1077),'#122238','#324862',7)
+        text(d,(x+71,1030),top,13,COLORS[min(i,4)],True,'mm')
+        text(d,(x+71,1053),lower,13,MUTED,anchor='mm')
+    badge(d,(716,263,1137,287),'5 WORKSTREAMS  /  15 GROUPS  /  55 MAPPED ITEMS',VIOLET,10)
     return im
 
 
-def content_foreground(im):
-    for item in CONTENT_NODES:
-        node(im,*item)
-    artifact(im,110,480,'AUDIT FINDING','Opportunity',GOLD)
-    d=ImageDraw.Draw(im)
-    rect(d,(494,457,580,502),'#17223c','#5a527b',8)
-    text(d,(537,479),'BRIEF',13,VIOLET,True,'mm')
-    rect(d,(1054,457,1158,502),'#142a2b','#3f6960',8)
-    text(d,(1106,479),'DRAFT +',12,GREEN,True,'mm')
-    text(d,(1106,494),'EVIDENCE',10,GREEN,anchor='mm')
-
-
-def frame(base,kind,t):
+def dense_frame(base,kind,t):
     im=base.copy()
-    duration=16
-    t=t%duration
-    phase=int(t//4)
+    t=t%20
+    index=min(4,int(t/4))
     u=(t%4)/4
     d=ImageDraw.Draw(im)
+    c=COLORS[index]
     if kind=='audit':
-        for i,(x,y,_,_,c,_) in enumerate(AUDIT_NODES):
-            a=t*.20+i*math.tau/5
-            xx,yy=700+246*math.cos(a),460+246*math.sin(a)
-            circle(d,xx,yy,2,fill=mix('#16253a',c,.6))
-            if phase in [1,2]:
-                pts=bezier((700,460),(x,y)) if phase==1 else bezier((x,y),(700,460))
-                route(d,pts,mix('#142238',c,.46),1.8)
-                packet(im,pts,(u*1.8+i*.19)%1,c)
-                circle(d,x,y,39+4*math.sin(u*math.tau+i),outline=mix('#142238',c,.45))
-        if phase==0:
-            packet(im,bezier((217,460),(640,460),-55),u,BLUE)
-        elif phase==3:
-            packet(im,bezier((760,460),(1183,460),-55),u,GOLD)
-        # Continuously breathing central halo adds motion without moving labels.
-        circle(d,700,460,66+4*math.sin(t*math.pi/2),outline=mix('#182940',BLUE,.33))
-        node(im,700,460,'Audit Lead','Shared clinic context',BLUE,'hub',56,True)
-        for x,y,label,sub,c,kind in AUDIT_NODES:
-            node(im,x,y,label,sub,c,kind)
-        footer(im,AUDIT_PHASES,phase,u,*AUDIT_STATUS[phase])
+        hub,a,groups,entry=AG[index]
+        # All visible subchecks retain their edges; the active family lights up.
+        route(d,entry,mix('#16273e',c,.8),2)
+        packet(im,entry,min(1,u*3),c)
+        for j,(gp,heading,leaves,branch) in enumerate(groups):
+            route(d,branch,mix('#14283f',c,.8),2)
+            packet(im,branch,(u*1.8+j*.25)%1,c)
+            for k,(lp,label,out,back) in enumerate(leaves):
+                path=out if u<.6 else back
+                route(d,path,mix('#152a42',c,.45),1.3)
+                packet(im,path,(u*2.4+k*.17+j*.09)%1,c)
+                circle(d,*lp,5,outline=mix('#15283f',c,.6))
+        # Colour-coded traffic from the other domains makes simultaneous work clear.
+        for i,(_,_,_,path) in enumerate(AG):
+            if i!=index:packet(im,path,(t*.23+i*.21)%1,mix('#34445a',COLORS[i],.45))
+        audit_labels(im)
+        circle(d,*hub,20+3*math.sin(u*math.tau),outline=mix('#102238',c,.65))
     else:
-        paths=content_paths()
-        indices=[[0,1,2,3,4],[5],[6,7,8,9],[10]][phase]
-        for j,i in enumerate(indices):
-            pts,c=paths[i]
-            route(d,pts,mix('#142238',c,.42),1.6)
-            packet(im,pts,(u*1.3+j*.23)%1,c)
-        active=[1,3,5,6][phase]
-        x,y,_,_,c,_,r,_=CONTENT_NODES[active]
-        circle(d,x,y,r+9+4*math.sin(t*math.pi/2),outline=mix('#142238',c,.5))
-        content_foreground(im)
-        footer(im,CONTENT_PHASES,phase,u,*CONTENT_STATUS[phase])
+        hub,gather,groups=CG[index]
+        for j,(gp,heading,leaves,branch) in enumerate(groups):
+            route(d,branch,mix('#14283f',c,.7),1.8)
+            packet(im,branch,(u*1.8+j*.25)%1,c)
+            for k,(lp,label,out,back) in enumerate(leaves):
+                path=out if u<.45 else back
+                route(d,path,mix('#14283f',c,.45),1.2)
+                packet(im,path,(u*2+k*.19+j*.11)%1,c)
+        if index:
+            packet(im,bezier(CG[index-1][1],hub,-28),u,c)
+        if index>=2:
+            feedback=bezier(gather,CG[1][0],55+index*12)
+            route(d,feedback,mix('#14283f',c,.65),2,True)
+            packet(im,feedback,(u*1.5)%1,c)
+        if index==4:packet(im,bezier(gather,(1080,1054),-35),u,GREEN)
+        content_labels(im)
+    insight(im,kind,index,u)
+    bottom(im,kind,index,u)
     return im.resize((W,H),Image.Resampling.LANCZOS)
 
 
 def render(kind,preview=False):
     base=audit_base() if kind=='audit' else content_base()
     stem='clingeo-multi-agent-'+kind
-    poster=frame(base,kind,6 if kind=='audit' else 9.6)
-    poster.save(ROOT/(stem+'.png'),optimize=True)
-    if preview:
-        return
-    # One fixed palette prevents quantisation flicker on the dark background.
-    samples=[frame(base,kind,t).resize((700,450)) for t in [0,4.8,9.6,13.6]]
-    sheet=Image.new('RGB',(1400,900))
-    for i,s in enumerate(samples): sheet.paste(s,((i%2)*700,(i//2)*450))
-    # Reserve half the palette for accent ramps. Area-weighted quantisation alone
-    # spends almost every slot on the large dark gradient and erases fine colours.
+    dense_frame(base,kind,2 if kind=='audit' else 14).save(ROOT/(stem+'.png'),optimize=True)
+    if preview:return
+    samples=[dense_frame(base,kind,t).resize((800,600)) for t in [2,6,10,14]]
+    sheet=Image.new('RGB',(1600,1200))
+    for i,s in enumerate(samples):sheet.paste(s,((i%2)*800,(i//2)*600))
     colours=sheet.quantize(colors=128,method=Image.Quantize.MEDIANCUT).getpalette()[:384]
     for accent in [CYAN,BLUE,VIOLET,GOLD,ROSE,GREEN,WHITE,MUTED]:
-        for strength in np.linspace(.12,1,16):
-            colours.extend(mix('#101d30',accent,strength))
-    palette=Image.new('P',(1,1))
-    palette.putpalette(colours)
+        for strength in np.linspace(.12,1,16):colours.extend(mix('#101d30',accent,strength))
+    palette=Image.new('P',(1,1));palette.putpalette(colours)
     frames=[]
-    # 12.5 fps is represented exactly by GIF's 10 ms time units.
-    for i in range(200):
-        fr=frame(base,kind,i*.08).quantize(palette=palette,dither=Image.Dither.NONE)
+    for i in range(250):
+        fr=dense_frame(base,kind,i*.08).quantize(palette=palette,dither=Image.Dither.NONE)
         frames.append(fr)
-    frames[0].save(ROOT/(stem+'.gif'),save_all=True,append_images=frames[1:],
-                   duration=80,loop=0,optimize=True,disposal=1)
-    print(stem, (ROOT/(stem+'.gif')).stat().st_size, 'bytes',flush=True)
+    frames[0].save(ROOT/(stem+'.gif'),save_all=True,append_images=frames[1:],duration=80,loop=0,optimize=True,disposal=1)
+    print(stem,(ROOT/(stem+'.gif')).stat().st_size,'bytes',flush=True)
 
 
 if __name__=='__main__':
@@ -381,5 +467,4 @@ if __name__=='__main__':
     p.add_argument('--bold-index',type=int,default=2)
     p.add_argument('--preview',action='store_true')
     args=p.parse_args()
-    for kind in ['audit','content']:
-        render(kind,args.preview)
+    for kind in ['audit','content']:render(kind,args.preview)
