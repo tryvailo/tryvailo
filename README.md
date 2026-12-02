@@ -85,7 +85,7 @@ Research hands off URLs, source readers return verbatim excerpts, and the qualif
 
 ![Animated Nolina workflow showing labelled handoffs between research, source reading, qualification, drafting, validation and human review.](assets/nolina-evidence-in-motion.gif)
 
-*Illustrative workflow showing how evidence, qualification decisions and validation results move between stages.*
+*Illustrative workflow showing how evidence, qualification decisions and validation results move between stages.* [Architecture, evidence and validation](case-studies/nolina-workflow-architecture.md)
 
 ### Cognac Nation — personalised discovery and AI-assisted selection
 
