@@ -71,22 +71,17 @@ A UK care intelligence platform that turns fragmented information into clearer c
 
 **Product focus:** turning fragmented care information into understandable decision journeys, with trust and uncertainty treated as product requirements.
 
-### Nolina AI — B2B prospecting and outbound intelligence
+### Nolina AI — evidence-grounded AI orchestration for B2B prospecting
 
-**Role: Co-builder**
+I co-built Nolina, contributing product direction, core AI workflows and integrations. Its TypeScript/PostgreSQL engine orchestrates specialist LLM stages for source discovery, account qualification, message drafting and reply classification.
 
-An AI-powered B2B platform connecting account research, buying-signal intelligence, lead qualification and relevant outbound outreach.
+Research hands off URLs, source readers return verbatim excerpts, and the qualifier selects evidence and assesses account fit and timing. A separate rules engine checks signal freshness and supported numerical claims before drafts can advance.
 
-I helped conceive and co-build the product, contributing product direction, core AI workflows, LLM integrations and external APIs.
+#### Evidence in motion
 
-**AI capabilities I helped shape and build:**
+![Animated Nolina workflow showing labelled handoffs between research, source reading, qualification, drafting, validation and human review.](assets/nolina-evidence-in-motion.gif)
 
-- **Account and buyer intelligence:** AI-assisted research and assessment of public buying signals.
-- **Lead qualification:** relevance and prioritisation against the customer's ideal customer profile.
-- **Outreach and reply intelligence:** contextual message generation and response interpretation.
-- **Orchestration and guardrails:** connected AI workflows with evidence checks and human review.
-
-**Product focus:** shaping relevant customer-acquisition workflows around the customer's offer, target market and quality of engagement.
+*Illustrative workflow showing how evidence, qualification decisions and validation results move between stages.*
 
 ### Cognac Nation — personalised discovery and AI-assisted selection
 
