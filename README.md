@@ -1,10 +1,10 @@
 # Aleksandr Tryvailo
 
-**AI-native Product Leader · Former Chief Product Officer / COO · UK**
+**AI Product Leader · Hands-on Agentic AI Builder · Former CPO / COO · UK**
 
-I combine product strategy, commercial ownership and team leadership with hands-on AI engineering. I can define the product direction, make the trade-offs and build the software myself.
+I lead product strategy and build agentic AI systems hands-on. My work spans AI agent orchestration, multi-agent workflows, source-grounded generation, and LLM evaluation.
 
-**I personally built ClinGEO, RightCareHome and Cognac Nation**, owning the proposition, roadmap, user experience and AI implementation. AI-native describes how I work across discovery, design, development and evaluation, using AI coding agents alongside my own product and engineering judgement. **Nolina AI is a co-built product**, with my contribution identified separately below.
+**I personally built ClinGEO, RightCareHome and Cognac Nation**, owning the proposition, roadmap, user experience and AI implementation. **Nolina AI is a co-built product**, with my contribution identified separately below.
 
 **[Product leadership portfolio — strategy, scale and business outcomes](https://atryvailo.vercel.app/)** · [LinkedIn](https://www.linkedin.com/in/trivaylo/)
 
@@ -46,6 +46,8 @@ Watch the Audit Lead delegate specialist work, receive page-level findings and p
 
 Research hands source passages to the writer. Quality and evidence reviewers send findings and revision notes back through the workflow. Source recovery and rechecks feed the next draft before human editorial approval.
 
+**Multi-agent workflows · Structured outputs · Claim-to-source validation · LLM evaluation harness · Human-in-the-loop publishing**
+
 ![Animated ClinGEO medical-content workflow with moving sender-to-recipient messages: research results reach the writer, reviewers return feedback, source recovery supplies revision material, and the current draft reaches a human editor.](assets/clingeo-multi-agent-content.gif)
 
 **Guardrails:** clinic-specific restrictions, structured-output validation, source and citation checks, version-aware rechecks and human editorial approval.
@@ -78,6 +80,8 @@ I co-built Nolina, contributing product direction, core AI workflows and integra
 Research hands off URLs, source readers return verbatim excerpts, and the qualifier selects evidence and assesses account fit and timing. A separate rules engine checks signal freshness and supported numerical claims before drafts can advance.
 
 #### Evidence in motion
+
+**LLM orchestration · Tool-assisted web research · Evidence provenance · Deterministic validation · Human review gates**
 
 ![Animated Nolina workflow showing labelled handoffs between research, source reading, qualification, drafting, validation and human review.](assets/nolina-evidence-in-motion.gif)
 
